@@ -3,6 +3,8 @@ local _, ns = ...
 -- Settings panel, in the Blizzard Settings API.
 
 local Settings = Settings
+local CreateSettingsButtonInitializer = CreateSettingsButtonInitializer
+local SettingsPanel = SettingsPanel
 
 function ns.OpenSettings()
 	if not ns.settingsCategory then
@@ -21,6 +23,7 @@ function ns.InitOptions()
 	end
 	local category = Settings.RegisterVerticalLayoutCategory("Gear Stats")
 	ns.settingsCategory = category
+	local optionSettings = {}
 
 	local enableSetting = Settings.RegisterAddOnSetting(
 		category,
@@ -34,6 +37,7 @@ function ns.InitOptions()
 	enableSetting:SetValueChangedCallback(function()
 		ns.SetEnabled()
 	end)
+	optionSettings.enabled = enableSetting
 	Settings.CreateCheckbox(
 		category,
 		enableSetting,
@@ -63,6 +67,7 @@ function ns.InitOptions()
 		"Shorten stat lines",
 		ns.defaults.shorten
 	)
+	optionSettings.shorten = shortenSetting
 	local shortenCheckbox = Settings.CreateCheckbox(
 		category,
 		shortenSetting,
@@ -78,6 +83,7 @@ function ns.InitOptions()
 		"Show stat values",
 		ns.defaults.showValues
 	)
+	optionSettings.showValues = valuesSetting
 	local valuesCheckbox = Settings.CreateCheckbox(
 		category,
 		valuesSetting,
@@ -99,15 +105,42 @@ function ns.InitOptions()
 	minimapSetting:SetValueChangedCallback(function()
 		ns.UpdateMinimapButton()
 	end)
+	optionSettings.showMinimapButton = minimapSetting
 	Settings.CreateCheckbox(
 		category,
 		minimapSetting,
 		"Button on the minimap. Opens settings. Stays available when the addon is off."
 	)
 
+	local layout = SettingsPanel:GetLayout(category)
+	layout:AddInitializer(CreateSettingsButtonInitializer(
+		"Reset settings",
+		"Reset",
+		function()
+			ns.ResetAllSettings()
+		end,
+		"Restore Gear Stats settings to their defaults.",
+		true
+	))
+
 	ns.AddProfileShareButtons(category)
 
 	Settings.RegisterAddOnCategory(category)
+
+	function ns.ResetAllSettings()
+		local db = ns.db
+		local defaults = ns.defaults
+		if not db or not defaults then
+			return
+		end
+		for key, setting in pairs(optionSettings) do
+			local value = defaults[key]
+			if value ~= nil and setting:GetValue() ~= value then
+				setting:SetValue(value)
+			end
+		end
+		ns.Print("Settings reset.")
+	end
 end
 
 function _G.GearStats_OnAddonCompartmentClick()
@@ -127,4 +160,18 @@ end
 
 _G.SLASH_GEARSTATS1 = "/gs"
 _G.SLASH_GEARSTATS2 = "/gearstats"
-_G.SlashCmdList.GEARSTATS = ns.OpenSettings
+_G.SlashCmdList.GEARSTATS = function(msg)
+	msg = (msg and msg:match("^%s*(.-)%s*$") or ""):lower()
+	if msg == "help" then
+		ns.Print("/gs opens settings. /gs reset restores defaults.")
+		return
+	end
+	if msg == "reset" then
+		ns.InitOptions()
+		if ns.ResetAllSettings then
+			ns.ResetAllSettings()
+		end
+		return
+	end
+	ns.OpenSettings()
+end

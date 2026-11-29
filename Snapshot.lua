@@ -125,13 +125,16 @@ local function ScanPassives()
 	return best or 0, true
 end
 
+local lastAuraKey
+local lastAuraPercent
+
 local function ScanAuras()
 	-- GetAuraDataByIndex throws while auras are secret, before a secret check can run.
 	if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then
 		return nil, false
 	end
-	local best = nil
-	local C_Spell = C_Spell
+	local ids = {}
+	local seen = {}
 	local GetAuraDataByIndex = C_UnitAuras.GetAuraDataByIndex
 	for index = 1, 40 do
 		local ok, aura = pcall(GetAuraDataByIndex, "player", index, "HELPFUL")
@@ -148,13 +151,28 @@ local function ScanAuras()
 		if SecretBlocked(spellID) then
 			return nil, false
 		end
+		if type(spellID) == "number" and not seen[spellID] then
+			seen[spellID] = true
+			ids[#ids + 1] = spellID
+		end
+	end
+	table.sort(ids)
+	local key = table.concat(ids, ",")
+	if key == lastAuraKey then
+		return lastAuraPercent, true
+	end
+	local best = nil
+	local C_Spell = C_Spell
+	for i = 1, #ids do
 		local blocked
-		best, blocked = Consider(C_Spell.GetSpellDescription(spellID), best)
+		best, blocked = Consider(C_Spell.GetSpellDescription(ids[i]), best)
 		if blocked then
 			return nil, false
 		end
 	end
-	return best or 0, true
+	lastAuraPercent = best or 0
+	lastAuraKey = key
+	return lastAuraPercent, true
 end
 
 function ns.RefreshSnapshot()

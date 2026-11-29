@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.25
+
+Buff scans skip `GetSpellDescription` when the helpful aura set has not changed, and settings can be reset.
+
+### Changed
+
+- A player aura event that does not add or remove a distinct helpful spell reuses the last retention percent.
+
+### Added
+
+- **Reset settings** in the panel and `/gs reset`. `/gs help` lists commands.
+
 ## 1.0.24
 
 Settings and positions can be copied as a string and pasted on another character or computer.

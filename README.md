@@ -25,6 +25,8 @@ Target client: World of Warcraft **Forever**, release client (`_forever_`, `## I
 | Command | Effect |
 | --- | --- |
 | `/gs`, `/gearstats` | Open the settings panel |
+| `/gs reset` | Restore settings to defaults |
+| `/gs help` | List these commands |
 
 ## Files
 

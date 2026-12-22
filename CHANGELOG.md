@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.26
+
+Less work when buffs change quickly.
+
+### Changed
+
+- Bursts of aura and stat events share one buff scan every quarter second. A single change is still read on the next frame.
+
+### Removed
+
+- An internal debug helper that nothing called.
+
 ## 1.0.25
 
 Buff scans skip `GetSpellDescription` when the helpful aura set has not changed, and settings can be reset.

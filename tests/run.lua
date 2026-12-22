@@ -413,6 +413,47 @@ test("profile import rejects another addon", function()
 	eq(ns.ImportProfile("!JPV:IncomingText!{shorten=false}"), nil, "other")
 end)
 
+test("a burst of aura events shares one read per gap", function()
+	local now, reads = 10, 0
+	local timers, frame = {}, nil
+	_G.GetTime = function() return now end
+	_G.C_Timer = { After = function(delay, fn)
+		timers[#timers + 1] = { delay = delay, fn = fn }
+	end }
+	_G.CreateFrame = function()
+		frame = { SetScript = function(self, _, fn) self.fire = fn end, RegisterEvent = function() end }
+		return frame
+	end
+	_G.TooltipDataProcessor = { AddTooltipPostCall = function() end }
+	_G.Enum = { TooltipDataType = { Item = 0 } }
+	local events = setmetatable({
+		db = { enabled = true },
+		RefreshSnapshot = function() reads = reads + 1 end,
+	}, { __index = ns })
+	local chunk = assert(loadfile(root .. "/Events.lua"))
+	chunk("GearStats", events)
+
+	frame.fire(frame, "UNIT_AURA", "player")
+	eq(#timers, 1, "queued")
+	eq(timers[1].delay, 0, "a lone event is read next frame")
+	timers[1].fn()
+	eq(reads, 1, "first read")
+
+	now = 10.1
+	for _ = 1, 5 do
+		frame.fire(frame, "UNIT_AURA", "player")
+	end
+	eq(#timers, 2, "the burst arms one timer")
+	near(timers[2].delay, 0.15, "at the end of the gap")
+	now = 10.25
+	timers[2].fn()
+	eq(reads, 2, "the last change is read")
+
+	now = 20
+	frame.fire(frame, "UNIT_STATS", "player")
+	eq(timers[3].delay, 0, "no wait once the gap has passed")
+end)
+
 if failed > 0 then
 	print(string.format("%d failed, %d passed", failed, passed))
 	os.exit(1)

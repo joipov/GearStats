@@ -4,6 +4,11 @@ local ADDON_NAME, ns = ...
 -- are coalesced onto one timer.
 
 local C_Timer = C_Timer
+local GetTime = GetTime
+
+-- Shortest gap between two event-driven reads. Aura and stat events arrive in
+-- bursts, and each read walks the player's buffs.
+local REFRESH_GAP = 0.25
 
 local eventFrame = CreateFrame("Frame")
 
@@ -41,18 +46,6 @@ end
 
 ns.Print = Print
 
-function ns.Debug(...)
-	if not (ns.db and ns.db.debug) then
-		return
-	end
-	local count = select("#", ...)
-	local parts = {}
-	for i = 1, count do
-		parts[i] = tostring(select(i, ...))
-	end
-	Print(table.concat(parts, " "))
-end
-
 function ns.Welcome()
 	local title = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Title") or "Gear Stats"
 	local version = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"
@@ -60,20 +53,24 @@ function ns.Welcome()
 end
 
 local refreshQueued = false
+local nextRefreshAt = 0
 
 local function RunRefresh()
 	refreshQueued = false
+	nextRefreshAt = GetTime() + REFRESH_GAP
 	if ns.db and ns.db.enabled then
 		ns.RefreshSnapshot()
 	end
 end
 
+-- A lone event is read on the next frame. Events inside the gap share one
+-- read at its end, so the last change is never missed.
 local function QueueRefresh()
 	if refreshQueued then
 		return
 	end
 	refreshQueued = true
-	C_Timer.After(0, RunRefresh)
+	C_Timer.After(math.max(0, nextRefreshAt - GetTime()), RunRefresh)
 end
 
 local function MarkTalentsDirty()

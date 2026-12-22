@@ -21,6 +21,7 @@ globals = {
 	"GearStats_OnAddonCompartmentLeave",
 	"SLASH_GEARSTATS1",
 	"SLASH_GEARSTATS2",
+	"StaticPopupDialogs",
 	SlashCmdList = { fields = { "GEARSTATS" } },
 }
 
@@ -54,4 +55,14 @@ read_globals = {
 	"Settings",
 
 	"print",
+
+	"GetTime",
+	"UIParent",
+	"CreateSettingsButtonInitializer",
+	"SettingsPanel",
+	"OKAY",
+	"CANCEL",
+	"ChatFontNormal",
+	"ReloadUI",
+	"StaticPopup_Show",
 }

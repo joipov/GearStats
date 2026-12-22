@@ -41,6 +41,7 @@ Loaded in TOC order; modules communicate only through the shared `ns` table.
 | `Tooltip.lua` | Item tooltip rewrite |
 | `MinimapButton.lua` | LibDBIcon launcher or built-in button |
 | `Events.lua` | Event frame, dispatch table, tooltip post-call |
+| `Profile.lua` | Settings export and import as a string |
 | `Options.lua` | Settings panel and slash commands |
 
 ## Development

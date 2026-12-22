@@ -50,7 +50,17 @@
     "GetCursorPosition",
     "Minimap",
     "Settings",
-    "print"
+    "print",
+    "GetTime",
+    "UIParent",
+    "CreateSettingsButtonInitializer",
+    "SettingsPanel",
+    "OKAY",
+    "CANCEL",
+    "ChatFontNormal",
+    "ReloadUI",
+    "StaticPopup_Show",
+    "StaticPopupDialogs"
   ],
   "diagnostics.severity": {
     "undefined-global": "Error",

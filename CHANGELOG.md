@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.27
+
+Maintenance release. Nothing changes in play.
+
+### Changed
+
+- The release build uses the current GitHub checkout action.
+
 ## 1.0.26
 
 Less work when buffs change quickly.

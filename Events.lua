@@ -23,7 +23,7 @@ local FEATURE_EVENTS = {
 	"PLAYER_REGEN_ENABLED",
 }
 
-function ns.SetEventsRegistered(events, active)
+local function SetEventsRegistered(events, active)
 	for i = 1, #events do
 		local entry = events[i]
 		if type(entry) == "table" then
@@ -80,7 +80,7 @@ end
 
 function ns.SetEnabled()
 	local on = ns.db and ns.db.enabled
-	ns.SetEventsRegistered(FEATURE_EVENTS, on)
+	SetEventsRegistered(FEATURE_EVENTS, on)
 	if on then
 		ns.talentsDirty = true
 		ns.RefreshSnapshot()
@@ -127,7 +127,7 @@ eventFrame:RegisterEvent("ADDON_LOADED")
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, ns.OnItemTooltip)
 if Enum.TooltipDataType.Spell then
 	TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip)
-		if ns.TooltipHasGearLine(tooltip) then
+		if ns.db and ns.db.enabled and ns.TooltipHasGearLine(tooltip) then
 			ns.OnItemTooltip(tooltip)
 		end
 	end)

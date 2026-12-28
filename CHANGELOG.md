@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.28
+
+Profile strings are read as data.
+
+### Fixed
+
+- Importing a profile string only reads data now. Before, a pasted string ran as Lua code.
+
+### Changed
+
+- Spell tooltips are only read while the addon is on.
+
 ## 1.0.27
 
 Maintenance release. Nothing changes in play.
